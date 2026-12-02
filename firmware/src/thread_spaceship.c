@@ -9,7 +9,7 @@
 #include "custom_rand.h"
 
 #ifndef SIGNUM
-	#define SIGNUM(x) (x > 0) ? 1 : ((x < 0) ? -1 : 0)
+	#define SIGNUM(x) (((x) > 0) ? 1 : (((x) < 0) ? -1 : 0))
 #endif
 
 void thread_spaceship(void *params) {
