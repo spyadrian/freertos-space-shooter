@@ -190,7 +190,9 @@ static void respawn_step(uint32_t now, slave_action_t *slave)
 static const char *respawn_verdict(void)
 {
     static const char *who[VESSEL_NB] = { "master", "slave" };
-    const uint32_t tolerance = VESSEL_DELAY;       /* one period of the ship tasks */
+    /* the ship tasks only look at the time once per period (12 ms for the
+     * master, one Ethernet frame = 10 ms for the slave) */
+    const uint32_t tolerance = VESSEL_DELAY;
 
     if (killed_at == 0)
         return "the ships were never both alive";
@@ -200,7 +202,7 @@ static const char *respawn_verdict(void)
                 who[k], delay, VESSEL_FADING_DELAY);
         if (back_at[k] == 0)
             sim_scenario_fail("the %s ship never came back", who[k]);
-        else if (delay < VESSEL_FADING_DELAY || delay > VESSEL_FADING_DELAY + tolerance)
+        else if (delay + tolerance < VESSEL_FADING_DELAY || delay > VESSEL_FADING_DELAY + tolerance)
             sim_scenario_fail("the %s ship came back after %u ms instead of %d ms",
                               who[k], delay, VESSEL_FADING_DELAY);
     }
