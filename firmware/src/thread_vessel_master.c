@@ -38,7 +38,7 @@ void thread_vessel_master(void *params) {
 				counter = 0;
 				reset_sprite();
 				clear_screen(LCD_BLACK);
-				lcd_print(10, 10, 5, 0xFFFF, 0, "Shot to play");
+				lcd_print(10, 10, 5, 0xFFFF, 0, "Shoot to play");
 				display_lifes();
 
 				game_state = PAUSED;

@@ -166,7 +166,7 @@ int main(void)
 	// -- First display --
 
 	display_lifes();
-	lcd_print(10, 10, 5, 0xFFFF, 0, "Shot to play");
+	lcd_print(10, 10, 5, 0xFFFF, 0, "Shoot to play");
 
 	// -- RTOS calls --
 
