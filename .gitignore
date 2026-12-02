@@ -3,4 +3,4 @@ firmware/Release/
 firmware/.settings/
 *.launch
 sim/build/
-sim/frames/
+sim/demo.gif
