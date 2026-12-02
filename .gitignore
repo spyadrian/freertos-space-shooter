@@ -1,0 +1,6 @@
+firmware/Debug/
+firmware/Release/
+firmware/.settings/
+*.launch
+sim/build/
+sim/frames/
