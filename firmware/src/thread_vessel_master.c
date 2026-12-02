@@ -16,6 +16,7 @@ void thread_vessel_master(void *params) {
 
 	int counter = 0;
 	int old_sprite_hit = 0;
+	uint32_t old_button_value = 1;	// a new game needs a new press of A
 
 	portTickType wait_from = xTaskGetTickCount();
 
@@ -105,7 +106,7 @@ void thread_vessel_master(void *params) {
 
 			// 5. Handle restart
 			uint32_t button_value = (~(LPC_GPIO2->FIOPIN) >> 10) & 1;
-			if (button_value) {
+			if (button_value && !old_button_value) {
 
 				// first display
 				clear_screen(LCD_BLACK);
@@ -117,6 +118,7 @@ void thread_vessel_master(void *params) {
 
 				game_state = RUNNING;
 			}
+			old_button_value = button_value;
 		}
 
 		vTaskDelayUntil(&wait_from, VESSEL_DELAY);
