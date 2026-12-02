@@ -92,26 +92,30 @@ void lcd_filled_rectangle(int x1, int y1, int x2, int y2, int color)
         Write_Data_U16(color);
 }
 
-/* 5x7 glyphs (one byte per row, bit 4 = left column) for the game's texts */
-static const struct { char c; uint8_t rows[7]; } font5x7[] = {
-    { 'S', { 0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E } },
-    { 'a', { 0x00, 0x00, 0x0E, 0x01, 0x0F, 0x11, 0x0F } },
-    { 'h', { 0x10, 0x10, 0x16, 0x19, 0x11, 0x11, 0x11 } },
-    { 'l', { 0x0C, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E } },
-    { 'o', { 0x00, 0x00, 0x0E, 0x11, 0x11, 0x11, 0x0E } },
-    { 'p', { 0x00, 0x00, 0x1E, 0x11, 0x1E, 0x10, 0x10 } },
-    { 't', { 0x08, 0x08, 0x1C, 0x08, 0x08, 0x09, 0x06 } },
-    { 'y', { 0x00, 0x00, 0x11, 0x11, 0x0F, 0x01, 0x0E } },
+/* 5x7 glyphs (one byte per row, bit 4 = left column) for the game's texts;
+ * drop = 2 for letters that go below the baseline */
+static const struct { char c; int drop; uint8_t rows[7]; } font5x7[] = {
+    { 'S', 0, { 0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E } },
+    { 'a', 0, { 0x00, 0x00, 0x0E, 0x01, 0x0F, 0x11, 0x0F } },
+    { 'h', 0, { 0x10, 0x10, 0x16, 0x19, 0x11, 0x11, 0x11 } },
+    { 'l', 0, { 0x0C, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E } },
+    { 'o', 0, { 0x00, 0x00, 0x0E, 0x11, 0x11, 0x11, 0x0E } },
+    { 'p', 2, { 0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10 } },
+    { 't', 0, { 0x08, 0x08, 0x1C, 0x08, 0x08, 0x09, 0x06 } },
+    { 'y', 2, { 0x11, 0x11, 0x11, 0x0F, 0x01, 0x01, 0x0E } },
 };
 static const uint8_t glyph_unknown[7] = { 0x1F, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1F };
 
-static const uint8_t *glyph(char c)
+static const uint8_t *glyph(char c, int *drop)
 {
+    *drop = 0;
     if (c == ' ')
         return NULL;
     for (size_t i = 0; i < sizeof(font5x7) / sizeof(font5x7[0]); i++)
-        if (font5x7[i].c == c)
+        if (font5x7[i].c == c) {
+            *drop = font5x7[i].drop;
             return font5x7[i].rows;
+        }
     return glyph_unknown;
 }
 
@@ -135,12 +139,13 @@ uint16_t lcd_print(int x, int y, int font_size, int color, int back_color, char 
 
     for (int i = 0; i < len; i++) {
         int cx = x + i * cell_w;
-        const uint8_t *g = glyph(text[i]);
+        int drop;
+        const uint8_t *g = glyph(text[i], &drop);
 
         lcd_set_pos((unsigned char)cx, y, (unsigned char)(cx + cell_w - 1), y + cell_h - 1);
         for (int py = 0; py < cell_h; py++)
             for (int px = 0; px < cell_w; px++) {
-                int gx = px / scale - 1, gy = py / scale - 2;
+                int gx = px / scale - 1, gy = py / scale - 2 - drop;
                 bool on = g && gx >= 0 && gx < 5 && gy >= 0 && gy < 7 && (g[gy] >> (4 - gx)) & 1;
                 Write_Data_U16(on ? color : back_color);
             }

@@ -21,7 +21,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 ffmpeg -loglevel error -f rawvideo -pix_fmt rgb24 -s 240x344 -r "$fps" -i "$tmp/game.rgb" \
     -ss "$(awk "BEGIN { print $start_ms / 1000 }")" \
-    -vf "split[a][b];[a]palettegen=max_colors=32:stats_mode=diff[p];[b][p]paletteuse=dither=none" \
+    -vf "split[a][b];[a]palettegen=max_colors=48:stats_mode=full[p];[b][p]paletteuse=dither=none" \
     -loop 0 "$tmp/raw.gif"
 
 if command -v gifsicle > /dev/null; then
