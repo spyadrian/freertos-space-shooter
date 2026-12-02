@@ -94,7 +94,7 @@ void thread_vessel_slave(void *params){
 			// 7. Handle dead
 			counter += 1;
 
-			if (counter == 250) {
+			if (counter == VESSEL_FADING_DELAY / SLAVE_TASK_DELAY) {	// one action frame every 10 ms
 
 				counter = 0;
 				vessel->active = true;
