@@ -195,11 +195,6 @@ int main(void)
 	// - data transmission -
 	if (xTaskCreate(thread_data_transmission, (signed portCHAR *)"thread_data_transmission", configMINIMAL_STACK_SIZE, master_tx_ptr, tskIDLE_PRIORITY + 2, NULL) != pdPASS)
 		while(1);
-/*
-	// - trace transmission -
-	if (xTaskCreate(thread_trace_transmission, (signed portCHAR *)"thread_trace_transmission", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY, NULL) != pdPASS)
-		while(1);
-*/
 	// -- Start threads --
 
 	game_state = PAUSED;

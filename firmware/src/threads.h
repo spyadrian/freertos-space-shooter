@@ -11,7 +11,5 @@ void thread_bullet(void *params);
 
 void thread_data_transmission(void *params);
 
-void thread_trace_transmission(void *params);
-
 
 #endif /* THREADS_H_ */
